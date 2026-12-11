@@ -10,6 +10,13 @@ This builds on [Chapter 01](../01-realms-and-clients/README.md)'s realm roles
 and users, and [Chapter 02](../02-auth-flows/README.md)'s Direct Grant flow
 for getting a base user access token.
 
+## Try it in the UI
+
+The shared sample SPA (`app/spa/`) has a Chapter 07 panel: pick a user and a
+permission, then click through the three steps below. See
+[Setup](#setup) to start the SPA and backend, then open
+`http://localhost:5173/#ch07`.
+
 ## What's been added
 
 - `demo-service-client` (from Chapter 02) is now also a UMA **resource

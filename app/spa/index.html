@@ -75,9 +75,32 @@
 
     <section id="ch07" class="chapter-section">
       <h2>Chapter 07 — Authorization services (UMA)</h2>
-      <div class="chapter-placeholder">
-        Coming soon — see <a href="../07-authorization-services/README.md">07-authorization-services/README.md</a> for the curl walkthrough.
-      </div>
+      <p>
+        Request a Requesting Party Token (RPT) for a specific user and
+        permission, then call the backend with it. See
+        <a href="../07-authorization-services/README.md">07-authorization-services/README.md</a>
+        for the curl walkthrough.
+      </p>
+
+      <label for="ch07-user">User:</label>
+      <select id="ch07-user">
+        <option value="alice">alice (demo-user + demo-admin)</option>
+        <option value="bob">bob (demo-user only)</option>
+      </select>
+
+      <label for="ch07-scope">Permission:</label>
+      <select id="ch07-scope">
+        <option value="view">documents#view</option>
+        <option value="edit">documents#edit</option>
+      </select>
+
+      <p class="wizard-description">
+        Try all four combinations — alice/view, alice/edit, and bob/view all
+        succeed; bob/edit is denied at Step 2, with nothing left to call in
+        Step 3.
+      </p>
+
+      <div id="ch07-wizard"></div>
     </section>
 
     <section id="ch08" class="chapter-section">
