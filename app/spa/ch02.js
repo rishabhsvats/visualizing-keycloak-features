@@ -47,6 +47,11 @@ function redirectUri() {
 function renderPkceWizard() {
   const container = document.getElementById('ch02-pkce');
   const codeFromUrl = new URL(window.location.href).searchParams.get('code');
+  // Chapter 05 also redirects through this same PKCE dance (same redirect_uri,
+  // same `code` query param) for its own brokered-login panel. Without this
+  // flag, both panels' "exchange code" steps would autoRun on return and race
+  // to consume the same one-time-use authorization code.
+  const pendingHere = sessionStorage.getItem('ch02_pending') === '1';
 
   renderWizard(container, {
     steps: [
@@ -59,6 +64,7 @@ function renderPkceWizard() {
           const codeVerifier = randomString(64);
           const codeChallenge = base64UrlEncode(await sha256(codeVerifier));
           sessionStorage.setItem('pkce_code_verifier', codeVerifier);
+          sessionStorage.setItem('ch02_pending', '1');
 
           const params = new URLSearchParams({
             client_id: 'demo-spa-client',
@@ -84,7 +90,7 @@ function renderPkceWizard() {
         description: codeFromUrl
           ? 'Runs automatically now that Keycloak has redirected back with a code.'
           : 'Run Step 1 first — no authorization code is present in the URL yet.',
-        autoRun: Boolean(codeFromUrl),
+        autoRun: Boolean(codeFromUrl && pendingHere),
         run: async () => {
           const url = new URL(window.location.href);
           const code = url.searchParams.get('code');
@@ -100,6 +106,7 @@ function renderPkceWizard() {
             code_verifier: codeVerifier,
           });
           const { status, body } = await formPost(TOKEN_ENDPOINT, params);
+          sessionStorage.removeItem('ch02_pending');
           window.history.replaceState({}, document.title, '/' + window.location.hash);
           return {
             request: {

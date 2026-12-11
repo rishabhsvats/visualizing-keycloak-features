@@ -3,6 +3,7 @@
 // just owns navigation and bootstraps whichever chapters are built so far.
 import { initCh02 } from './ch02.js';
 import { initCh04 } from './ch04.js';
+import { initCh05 } from './ch05.js';
 
 const sections = Array.from(document.querySelectorAll('.chapter-section'));
 const navLinks = Array.from(document.querySelectorAll('.chapter-nav a'));
@@ -19,3 +20,4 @@ showChapter(window.location.hash.slice(1) || DEFAULT_CHAPTER);
 
 initCh02();
 initCh04();
+initCh05();

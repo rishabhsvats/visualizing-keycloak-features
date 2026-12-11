@@ -4,6 +4,10 @@
 // uses it to call GET /internal/ping on this same server, which validates the
 // token via Keycloak's token introspection endpoint before answering.
 // Chapter 07 adds GET/POST /documents, protected by a UMA-issued RPT.
+// Chapter 05's UI panel adds GET /api/admin/users/:username, a thin proxy onto
+// the Admin REST API (using the master-realm admin-cli credentials) so the
+// browser can confirm a brokered user's attributes/federated-identity link
+// without ever holding the realm admin's password itself.
 
 const express = require('express');
 
@@ -12,9 +16,31 @@ const KEYCLOAK_BASE_URL = process.env.KEYCLOAK_BASE_URL || 'http://localhost:808
 const REALM = process.env.KEYCLOAK_REALM || 'keycloak-demo';
 const SERVICE_CLIENT_ID = process.env.SERVICE_CLIENT_ID || 'demo-service-client';
 const SERVICE_CLIENT_SECRET = process.env.SERVICE_CLIENT_SECRET || 'demo-service-client-secret';
+const ADMIN_USERNAME = process.env.KEYCLOAK_ADMIN_USERNAME || 'admin';
+const ADMIN_PASSWORD = process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin';
 
 const TOKEN_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/token`;
 const INTROSPECT_ENDPOINT = `${TOKEN_ENDPOINT}/introspect`;
+const MASTER_TOKEN_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/master/protocol/openid-connect/token`;
+const ADMIN_API_BASE = `${KEYCLOAK_BASE_URL}/admin/realms/${REALM}`;
+
+async function getAdminToken() {
+  const res = await fetch(MASTER_TOKEN_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'password',
+      client_id: 'admin-cli',
+      username: ADMIN_USERNAME,
+      password: ADMIN_PASSWORD,
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(`failed to obtain admin token: ${res.status} ${await res.text()}`);
+  }
+  const { access_token: accessToken } = await res.json();
+  return accessToken;
+}
 
 const app = express();
 
@@ -126,6 +152,45 @@ app.get('/internal/ping', async (req, res) => {
     token_type: introspection.token_type,
     scope: introspection.scope,
   });
+});
+
+// Chapter 05's UI panel: look up a user via the Admin REST API, plus their
+// federated-identity links, so the brokered-login panel can show that
+// auto-provisioning actually happened (without the browser ever holding the
+// realm admin's password).
+app.get('/api/admin/users/:username', async (req, res) => {
+  const simulatedAdminTokenRequest = {
+    method: 'POST',
+    url: MASTER_TOKEN_ENDPOINT,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=password&client_id=admin-cli&username=admin&password=***redacted, known only to this backend***',
+  };
+
+  try {
+    const adminToken = await getAdminToken();
+    const usersUrl = `${ADMIN_API_BASE}/users?username=${encodeURIComponent(req.params.username)}`;
+    const usersRes = await fetch(usersUrl, { headers: { Authorization: `Bearer ${adminToken}` } });
+    const users = await usersRes.json().catch(async () => ({ raw: await usersRes.text() }));
+    if (!usersRes.ok) {
+      return res.status(502).json({ simulated_admin_token_request: simulatedAdminTokenRequest, keycloak_status: usersRes.status, error: users });
+    }
+    if (!Array.isArray(users) || users.length === 0) {
+      return res.status(404).json({ simulated_admin_token_request: simulatedAdminTokenRequest, error: `no user named ${req.params.username} found` });
+    }
+    const user = users[0];
+
+    const federatedIdentityUrl = `${ADMIN_API_BASE}/users/${user.id}/federated-identity`;
+    const federatedRes = await fetch(federatedIdentityUrl, { headers: { Authorization: `Bearer ${adminToken}` } });
+    const federatedIdentity = await federatedRes.json().catch(async () => ({ raw: await federatedRes.text() }));
+
+    return res.status(200).json({
+      simulated_admin_token_request: simulatedAdminTokenRequest,
+      user: { id: user.id, username: user.username, email: user.email, attributes: user.attributes },
+      federatedIdentity,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'admin user lookup failed', detail: String(err) });
+  }
 });
 
 // Chapter 07: the "documents" resource, protected by a UMA-issued RPT rather

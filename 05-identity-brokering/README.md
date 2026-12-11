@@ -35,7 +35,11 @@ Two behavioral changes in the Keycloak 26.8.x line would silently break this cha
 1. **Auto-link requires verified email or Trust Email** (26.8.2) — without it, first-login auto-provisioning of the brokered user doesn't fire. Handled here via `trustEmail: true` on the identity provider config, plus `emailVerified: true` on `carol`.
 2. **Unmanaged user attributes aren't readable via Admin REST by default** (declarative User Profile) — the identity-provider mapper *does* write the `department` attribute onto the new user even if it's not a declared profile attribute, but without `unmanagedAttributePolicy: "ENABLED"` on the realm's User Profile config, the Admin REST API silently omits it from responses (console and `kcadm get` would show the same gap). `keycloak-demo.json`'s `components` block sets this explicitly so the attribute is visible, not just stored.
 
-## Try it
+## Try it in the UI
+
+Serve the SPA (`node app/spa/serve.js`) and the backend (`cd app/backend && npm start`), open `http://localhost:5173/#ch05`, and step through the wizard: it redirects you into `keycloak-demo`'s login page (click **External IdP Demo**, authenticate as `carol`/`carol-password`), shows the decoded `keycloak-demo` token on return, and finishes with a step confirming `carol`'s `department` attribute and federated-identity link via the Admin REST API — all proxied through the backend so the browser never holds the realm admin's credentials.
+
+## Try it via curl
 
 The shared sample SPA (`app/spa/`, from Chapter 02) already points at `demo-spa-client`, which allows login via any identity provider enabled on the realm — including the new `external-idp` broker.
 
