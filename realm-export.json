@@ -3,6 +3,10 @@
   "enabled": true,
   "displayName": "Keycloak Feature Quick-Start",
   "sslRequired": "none",
+  "eventsEnabled": true,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "eventsListeners": ["jboss-logging"],
   "roles": {
     "realm": [
       { "name": "demo-admin", "description": "Demo realm role: administrative access in the quick-start scenarios" },
