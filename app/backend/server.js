@@ -12,6 +12,10 @@
 // demonstrating client_secret_jwt and private_key_jwt client authentication —
 // each signs a client assertion JWT server-side (the signing key/secret never
 // reaches the browser) and trades it for a token via Client Credentials.
+// Chapter 09 adds POST /api/flows/token-exchange, demonstrating Standard Token
+// Exchange (V2): demo-service-client — the only client with its "Standard
+// token exchange" switch enabled — exchanges a user's demo-spa-client-issued
+// access token for one audienced to itself, using its own secret.
 
 const express = require('express');
 const fs = require('fs');
@@ -57,6 +61,7 @@ async function getAdminToken() {
 }
 
 const app = express();
+app.use(express.json());
 
 // The SPA's wizard panels call this backend directly from browser JS (for
 // flows proxied here because they need a secret/private key) — allow that
@@ -219,6 +224,55 @@ app.get('/api/flows/jwt-key-auth', async (_req, res) => {
     return res.status(result.status).json(result.responseBody);
   } catch (err) {
     return res.status(500).json({ error: 'private_key_jwt request failed', detail: String(err) });
+  }
+});
+
+// Chapter 09: Standard Token Exchange (V2). demo-service-client (confidential,
+// "Standard token exchange" enabled) exchanges a subject token for one
+// audienced to itself — the exchanging client must already be present in the
+// subject token's own `aud` claim, which is why demo-spa-client (and
+// demo-basics-client, for the curl walkthrough) carry an audience mapper
+// including demo-service-client. The browser sends its own (public-client)
+// access token here; this backend performs the actual exchange, since it
+// needs demo-service-client's secret.
+app.post('/api/flows/token-exchange', async (req, res) => {
+  const subjectToken = req.body && req.body.subject_token;
+  if (!subjectToken) {
+    return res.status(400).json({ error: 'missing subject_token in request body' });
+  }
+
+  const simulatedTokenRequest = {
+    method: 'POST',
+    url: TOKEN_ENDPOINT,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body:
+      `grant_type=urn:ietf:params:oauth:grant-type:token-exchange` +
+      `&client_id=${SERVICE_CLIENT_ID}&client_secret=***redacted, known only to this backend***` +
+      `&subject_token=${subjectToken}` +
+      `&subject_token_type=urn:ietf:params:oauth:token-type:access_token` +
+      `&audience=${SERVICE_CLIENT_ID}`,
+  };
+
+  try {
+    const tokenRes = await fetch(TOKEN_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+        client_id: SERVICE_CLIENT_ID,
+        client_secret: SERVICE_CLIENT_SECRET,
+        subject_token: subjectToken,
+        subject_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+        audience: SERVICE_CLIENT_ID,
+      }),
+    });
+    const tokenBody = await tokenRes.json().catch(async () => ({ raw: await tokenRes.text() }));
+    return res.status(tokenRes.status).json({
+      simulated_token_request: simulatedTokenRequest,
+      ...tokenBody,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'token exchange failed', detail: String(err) });
   }
 });
 

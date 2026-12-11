@@ -208,7 +208,20 @@
       "redirectUris": ["http://localhost:8080/*"],
       "webOrigins": ["http://localhost:5173"],
       "defaultClientScopes": ["roles", "uma_authorization"],
-      "optionalClientScopes": ["demo-department"]
+      "optionalClientScopes": ["demo-department"],
+      "protocolMappers": [
+        {
+          "name": "demo-service-client-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "demo-service-client",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
     },
     {
       "clientId": "demo-spa-client",
@@ -226,7 +239,20 @@
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:5173/*"
-      }
+      },
+      "protocolMappers": [
+        {
+          "name": "demo-service-client-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "demo-service-client",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
     },
     {
       "clientId": "demo-service-client",
@@ -240,6 +266,9 @@
       "secret": "demo-service-client-secret",
       "defaultClientScopes": ["roles"],
       "authorizationServicesEnabled": true,
+      "attributes": {
+        "standard.token.exchange.enabled": "true"
+      },
       "protocolMappers": [
         {
           "name": "demo-service-client-audience",

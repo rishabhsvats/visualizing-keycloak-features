@@ -22,10 +22,10 @@ Then open the admin console at http://localhost:8080 and log in with `admin` / `
 6. [LDAP federation](06-ldap-federation/README.md)
 7. [Authorization services (UMA)](07-authorization-services/README.md)
 8. [Client authentication methods (client_secret_jwt, private_key_jwt)](08-client-authentication/README.md)
+9. [Token exchange (Standard Token Exchange V2)](09-token-exchange/README.md)
 
-All 8 chapters are built — this quick-start is complete. Chapters 02 and 04-08 also have an
-interactive step-by-step wizard panel in the shared SPA (`app/spa/`) alongside their curl
-walkthroughs.
+Chapters 02 and 04-09 have an interactive step-by-step wizard panel in the shared SPA
+(`app/spa/`) alongside their curl walkthroughs.
 
 ## Scope
 
