@@ -73,6 +73,12 @@ function renderPkceWizard() {
             scope: 'openid',
             code_challenge: codeChallenge,
             code_challenge_method: 'S256',
+            // Force a fresh login screen even if a keycloak-demo SSO session
+            // already exists (e.g. from a prior run of this panel, or from
+            // Chapter 05's brokered-login panel) — otherwise Keycloak silently
+            // re-uses whichever session is active instead of showing the
+            // login form for alice.
+            prompt: 'login',
           });
           const authUrl = `${AUTH_ENDPOINT}?${params.toString()}`;
 
@@ -107,6 +113,11 @@ function renderPkceWizard() {
           });
           const { status, body } = await formPost(TOKEN_ENDPOINT, params);
           sessionStorage.removeItem('ch02_pending');
+          if (body && body.id_token) {
+            // Shared across chapters so a "log out" step elsewhere (Chapter 05)
+            // can end this same SSO session cleanly via id_token_hint.
+            sessionStorage.setItem('kc_demo_id_token', body.id_token);
+          }
           window.history.replaceState({}, document.title, '/' + window.location.hash);
           return {
             request: {

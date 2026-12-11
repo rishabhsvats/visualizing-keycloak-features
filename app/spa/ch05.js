@@ -12,6 +12,7 @@ const REALM = 'keycloak-demo';
 const BACKEND_BASE_URL = 'http://localhost:4000';
 const AUTH_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/auth`;
 const TOKEN_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/token`;
+const LOGOUT_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/logout`;
 
 function base64UrlEncode(buffer) {
   return btoa(String.fromCharCode(...new Uint8Array(buffer)))
@@ -52,6 +53,33 @@ export function initCh05() {
   renderWizard(container, {
     steps: [
       {
+        label: "Log out of any existing keycloak-demo session",
+        description:
+          'If you\'ve already logged in elsewhere in this app (e.g. Chapter 02), keycloak-demo ' +
+          'keeps that SSO session active — clicking straight into Step 2 would silently reuse it ' +
+          'and skip the broker choice entirely. Run this first to end that session cleanly, so ' +
+          'Step 2 shows a genuinely fresh login page with the "External IdP Demo" button. Safe to ' +
+          'run even if you were not already logged in.',
+        run: async () => {
+          const idTokenHint = sessionStorage.getItem('kc_demo_id_token');
+          const params = new URLSearchParams({
+            client_id: 'demo-spa-client',
+            post_logout_redirect_uri: window.location.origin + '/#ch05',
+          });
+          if (idTokenHint) {
+            params.set('id_token_hint', idTokenHint);
+          }
+          sessionStorage.removeItem('kc_demo_id_token');
+          const logoutUrl = `${LOGOUT_ENDPOINT}?${params.toString()}`;
+
+          window.location.href = logoutUrl;
+          return {
+            request: { method: 'GET', url: logoutUrl },
+            response: { status: 0, body: 'Redirecting your browser to end the keycloak-demo session…' },
+          };
+        },
+      },
+      {
         label: "Redirect to keycloak-demo's login page",
         description:
           'Click "Run" to navigate to keycloak-demo\'s login page. Instead of entering a ' +
@@ -70,6 +98,12 @@ export function initCh05() {
             scope: 'openid',
             code_challenge: codeChallenge,
             code_challenge_method: 'S256',
+            // Force a fresh login screen even if a keycloak-demo SSO session
+            // already exists (e.g. from Chapter 02's PKCE panel, or a prior
+            // run of this one) — without this, Keycloak silently re-uses the
+            // existing session and redirects straight back, never showing
+            // the "External IdP Demo" broker choice at all.
+            prompt: 'login',
           });
           const authUrl = `${AUTH_ENDPOINT}?${params.toString()}`;
 
@@ -112,6 +146,9 @@ export function initCh05() {
           });
           const { status, body } = await formPost(TOKEN_ENDPOINT, params);
           sessionStorage.removeItem('ch05_pending');
+          if (body && body.id_token) {
+            sessionStorage.setItem('kc_demo_id_token', body.id_token);
+          }
           window.history.replaceState({}, document.title, '/' + window.location.hash);
           return {
             request: {

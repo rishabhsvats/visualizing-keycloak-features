@@ -164,11 +164,14 @@ function buildClientAssertion(clientId, alg, sign) {
 
 async function clientCredentialsViaAssertion(clientId, alg, sign) {
   const { assertion, payload } = buildClientAssertion(clientId, alg, sign);
+  // The assertion JWT itself is safe to show in full — it's a signed token
+  // (header.payload.signature), not a secret. Only the signing key/secret
+  // that produced it stays server-side and never appears here.
   const simulatedTokenRequest = {
     method: 'POST',
     url: TOKEN_ENDPOINT,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: `grant_type=client_credentials&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=<${alg}-signed JWT, signing key never leaves this backend>`,
+    body: `grant_type=client_credentials&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=${assertion}`,
   };
   const params = new URLSearchParams({
     grant_type: 'client_credentials',
