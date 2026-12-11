@@ -105,9 +105,20 @@
 
     <section id="ch08" class="chapter-section">
       <h2>Chapter 08 — Client authentication methods</h2>
-      <div class="chapter-placeholder">
-        Coming soon — see <code>08-client-authentication/README.md</code> once Chapter 08 is built.
-      </div>
+      <p>
+        Two ways a confidential client can authenticate itself at the token
+        endpoint without sending a plain secret in the request body — both
+        proxied through the backend, since both need a signing key/secret
+        this browser must never hold. See
+        <a href="../08-client-authentication/README.md">08-client-authentication/README.md</a>
+        for the curl walkthrough.
+      </p>
+
+      <h3>1. client_secret_jwt</h3>
+      <div id="ch08-jwt-secret"></div>
+
+      <h3>2. private_key_jwt</h3>
+      <div id="ch08-jwt-key"></div>
     </section>
   </main>
   <script type="module" src="app.js"></script>

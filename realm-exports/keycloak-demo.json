@@ -310,6 +310,35 @@
           }
         ]
       }
+    },
+    {
+      "clientId": "demo-jwt-secret-client",
+      "name": "Chapter 08 - client_secret_jwt",
+      "description": "Confidential client authenticating with an HMAC-signed client assertion (its own secret as the signing key) instead of sending the secret directly",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-secret-jwt",
+      "secret": "demo-jwt-secret-client-hmac-signing-secret",
+      "defaultClientScopes": ["roles"]
+    },
+    {
+      "clientId": "demo-jwt-key-client",
+      "name": "Chapter 08 - private_key_jwt",
+      "description": "Confidential client authenticating with an RSA-signed client assertion, validated against a statically-registered public key (no JWKS endpoint)",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-jwt",
+      "defaultClientScopes": ["roles"],
+      "attributes": {
+        "use.jwks.url": "false",
+        "jwt.credential.public.key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqN6cPi75uTTqN/0BhP4FtczUj/xfWO7LO1ifM+voc3mEiegzPs6HpTGu6UxuFqg3ieEvU4bwZf9uf5lpdjrq2ktyqionrqVUsK0gVnDQnwTpsvDUMxsC5HJinN34P2C5B99U+I7U1i7NiUcbI7aSLlLjnSbTuiKBxA+S62or/5V1VeO5t+7J/S2o6kNVLrmEQCqRk5U8vyNu9w3EyTGI/lQwF13ThP5xSYB1au0ie8nd5ZKxT73mYjYn3EdW+px8lQOBRymAoku/Uv6Xy0B6QfAVLccuRGdmrOpxfdf7w4C1uPY2hhJfGjQqmQktzr6s4zfWPEjdesDiIfvQGULbvwIDAQAB"
+      }
     }
   ],
   "identityProviders": [

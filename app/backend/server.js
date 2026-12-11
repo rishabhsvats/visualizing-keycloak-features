@@ -8,8 +8,15 @@
 // the Admin REST API (using the master-realm admin-cli credentials) so the
 // browser can confirm a brokered user's attributes/federated-identity link
 // without ever holding the realm admin's password itself.
+// Chapter 08 adds GET /api/flows/jwt-secret-auth and GET /api/flows/jwt-key-auth,
+// demonstrating client_secret_jwt and private_key_jwt client authentication —
+// each signs a client assertion JWT server-side (the signing key/secret never
+// reaches the browser) and trades it for a token via Client Credentials.
 
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 
 const PORT = process.env.PORT || 4000;
 const KEYCLOAK_BASE_URL = process.env.KEYCLOAK_BASE_URL || 'http://localhost:8080';
@@ -18,6 +25,13 @@ const SERVICE_CLIENT_ID = process.env.SERVICE_CLIENT_ID || 'demo-service-client'
 const SERVICE_CLIENT_SECRET = process.env.SERVICE_CLIENT_SECRET || 'demo-service-client-secret';
 const ADMIN_USERNAME = process.env.KEYCLOAK_ADMIN_USERNAME || 'admin';
 const ADMIN_PASSWORD = process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin';
+const JWT_SECRET_CLIENT_ID = process.env.JWT_SECRET_CLIENT_ID || 'demo-jwt-secret-client';
+const JWT_SECRET_CLIENT_SECRET = process.env.JWT_SECRET_CLIENT_SECRET || 'demo-jwt-secret-client-hmac-signing-secret';
+const JWT_KEY_CLIENT_ID = process.env.JWT_KEY_CLIENT_ID || 'demo-jwt-key-client';
+const JWT_KEY_CLIENT_PRIVATE_KEY = fs.readFileSync(
+  path.join(__dirname, 'keys', 'demo-jwt-key-client-private.pem'),
+  'utf8'
+);
 
 const TOKEN_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/token`;
 const INTROSPECT_ENDPOINT = `${TOKEN_ENDPOINT}/introspect`;
@@ -119,6 +133,89 @@ app.get('/api/flows/client-credentials', async (_req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ error: 'client-credentials request failed', detail: String(err) });
+  }
+});
+
+// Chapter 08: build and sign a client-assertion JWT (RFC 7523), the credential
+// a confidential client presents instead of (or alongside) a plain secret.
+// Both `alg`s below are ones Keycloak accepts out of the box for the matching
+// clientAuthenticatorType: HS256 for client-secret-jwt (the secret IS the HMAC
+// key), RS256 for private_key_jwt (signed with the client's own private key,
+// verified against the public key registered on the Keycloak client).
+function base64url(buffer) {
+  return buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function buildClientAssertion(clientId, alg, sign) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg, typ: 'JWT' };
+  const payload = {
+    iss: clientId,
+    sub: clientId,
+    aud: TOKEN_ENDPOINT,
+    jti: `${clientId}-${now}-${Math.random().toString(36).slice(2)}`,
+    iat: now,
+    exp: now + 60,
+  };
+  const signingInput = `${base64url(Buffer.from(JSON.stringify(header)))}.${base64url(Buffer.from(JSON.stringify(payload)))}`;
+  const signature = sign(signingInput);
+  return { assertion: `${signingInput}.${base64url(signature)}`, payload };
+}
+
+async function clientCredentialsViaAssertion(clientId, alg, sign) {
+  const { assertion, payload } = buildClientAssertion(clientId, alg, sign);
+  const simulatedTokenRequest = {
+    method: 'POST',
+    url: TOKEN_ENDPOINT,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=client_credentials&client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&client_assertion=<${alg}-signed JWT, signing key never leaves this backend>`,
+  };
+  const params = new URLSearchParams({
+    grant_type: 'client_credentials',
+    client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+    client_assertion: assertion,
+  });
+  const tokenRes = await fetch(TOKEN_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params,
+  });
+  const tokenBody = await tokenRes.json().catch(async () => ({ raw: await tokenRes.text() }));
+  return {
+    status: tokenRes.status,
+    responseBody: {
+      simulated_token_request: simulatedTokenRequest,
+      client_assertion_claims: payload,
+      ...tokenBody,
+    },
+  };
+}
+
+// client_secret_jwt: the client's own secret is used as an HMAC key to sign
+// the assertion — the secret itself is never sent over the wire, only a
+// signature produced with it.
+app.get('/api/flows/jwt-secret-auth', async (_req, res) => {
+  try {
+    const result = await clientCredentialsViaAssertion(JWT_SECRET_CLIENT_ID, 'HS256', (signingInput) =>
+      crypto.createHmac('sha256', JWT_SECRET_CLIENT_SECRET).update(signingInput).digest()
+    );
+    return res.status(result.status).json(result.responseBody);
+  } catch (err) {
+    return res.status(500).json({ error: 'client_secret_jwt request failed', detail: String(err) });
+  }
+});
+
+// private_key_jwt: the assertion is signed with an RSA private key that never
+// leaves this backend; Keycloak verifies it against the public key registered
+// statically on demo-jwt-key-client (no JWKS endpoint needed for this demo).
+app.get('/api/flows/jwt-key-auth', async (_req, res) => {
+  try {
+    const result = await clientCredentialsViaAssertion(JWT_KEY_CLIENT_ID, 'RS256', (signingInput) =>
+      crypto.sign('RSA-SHA256', Buffer.from(signingInput), JWT_KEY_CLIENT_PRIVATE_KEY)
+    );
+    return res.status(result.status).json(result.responseBody);
+  } catch (err) {
+    return res.status(500).json({ error: 'private_key_jwt request failed', detail: String(err) });
   }
 });
 
