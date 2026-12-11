@@ -9,6 +9,7 @@ import { initCh07 } from './ch07.js';
 import { initCh08 } from './ch08.js';
 import { initCh09 } from './ch09.js';
 import { initCh10 } from './ch10.js';
+import { initCh11 } from './ch11.js';
 
 const sections = Array.from(document.querySelectorAll('.chapter-section'));
 const navLinks = Array.from(document.querySelectorAll('.chapter-nav a'));
@@ -31,3 +32,4 @@ initCh07();
 initCh08();
 initCh09();
 initCh10();
+initCh11();

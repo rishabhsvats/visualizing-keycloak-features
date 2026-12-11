@@ -17,6 +17,7 @@
       <a href="#ch08" data-chapter="ch08">08 · Client authentication</a>
       <a href="#ch09" data-chapter="ch09">09 · Token exchange</a>
       <a href="#ch10" data-chapter="ch10">10 · Impersonation</a>
+      <a href="#ch11" data-chapter="ch11">11 · User impersonation</a>
     </nav>
   </header>
   <main>
@@ -144,6 +145,19 @@
         for the curl walkthrough.
       </p>
       <div id="ch10-wizard"></div>
+    </section>
+
+    <section id="ch11" class="chapter-section">
+      <h2>Chapter 11 — User impersonation (Token exchange V1)</h2>
+      <p>
+        A logged-in user exchanges their own token to act as a different user —
+        the same legacy Token Exchange (V1) as Chapter 10, but with a subject
+        token present this time, gated by a role-based policy on the same
+        "impersonate" fine-grained admin permission. See
+        <a href="../11-user-impersonation/README.md">11-user-impersonation/README.md</a>
+        for the curl walkthrough.
+      </p>
+      <div id="ch11-wizard"></div>
     </section>
   </main>
   <script type="module" src="app.js"></script>

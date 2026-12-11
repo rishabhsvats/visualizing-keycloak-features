@@ -369,7 +369,7 @@
     {
       "clientId": "realm-management",
       "name": "${client_realm-management}",
-      "description": "Chapter 10 - grants demo-support-tool-client the 'impersonate' fine-grained admin permission (FGAP V1) on Users",
+      "description": "Chapter 10 - grants demo-support-tool-client the 'impersonate' fine-grained admin permission (FGAP V1) on Users; Chapter 11 additionally grants it to any demo-admin-role holder for user-to-user impersonation",
       "enabled": true,
       "bearerOnly": true,
       "publicClient": false,
@@ -395,14 +395,24 @@
             }
           },
           {
-            "name": "admin-impersonating.permission.users",
-            "type": "scope",
+            "name": "demo-admin-role-may-impersonate",
+            "description": "Chapter 11 - any user holding the demo-admin realm role may impersonate another user via token exchange",
+            "type": "role",
             "logic": "POSITIVE",
             "decisionStrategy": "UNANIMOUS",
             "config": {
+              "roles": "[{\"id\":\"demo-admin\",\"required\":false}]"
+            }
+          },
+          {
+            "name": "admin-impersonating.permission.users",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "AFFIRMATIVE",
+            "config": {
               "resources": "[\"Users\"]",
               "scopes": "[\"impersonate\"]",
-              "applyPolicies": "[\"demo-support-tool-client-may-impersonate\"]"
+              "applyPolicies": "[\"demo-support-tool-client-may-impersonate\",\"demo-admin-role-may-impersonate\"]"
             }
           }
         ]

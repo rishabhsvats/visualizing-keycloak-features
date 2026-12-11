@@ -23,6 +23,11 @@
 // (requested_subject, no subject_token). Passing { "authorized": false } runs
 // the same request as demo-service-client instead, which holds no such
 // permission, to demonstrate the denial.
+// Chapter 11 adds POST /api/flows/impersonate-user, demonstrating user-to-user
+// impersonation via the same legacy grant but WITH a subject_token: alice (who
+// holds demo-admin) exchanges her own access token for one acting as bob,
+// using demo-service-client's secret; bob attempting the identical exchange is
+// denied since he lacks demo-admin.
 
 const express = require('express');
 const fs = require('fs');
@@ -341,6 +346,77 @@ app.post('/api/flows/impersonate', async (req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ error: 'impersonation exchange failed', detail: String(err) });
+  }
+});
+
+// Chapter 11: user-to-user impersonation via the same legacy Token Exchange V1
+// grant, but with a subject_token present this time. The realm's "impersonate"
+// FGAP permission (realm-exports/keycloak-demo.json's realm-management client)
+// now also grants any demo-admin-role holder the right to impersonate, via a
+// role-based policy alongside Chapter 10's client-based one. The exchanging
+// client is demo-service-client (already set up for exchanges in Chapter 09) —
+// it presents its own secret plus the acting user's own access token as
+// subject_token, and requested_subject names who to become. Keycloak checks
+// the permission against the user the subject_token represents, not the
+// exchanging client, so alice (demo-admin) succeeds and bob (no demo-admin)
+// is denied with the identical request shape.
+app.post('/api/flows/impersonate-user', async (req, res) => {
+  const subjectToken = req.body && req.body.subject_token;
+  const requestedSubject = (req.body && req.body.requested_subject) || 'bob';
+  if (!subjectToken) {
+    return res.status(400).json({ error: 'missing subject_token in request body' });
+  }
+
+  const simulatedTokenRequest = {
+    method: 'POST',
+    url: TOKEN_ENDPOINT,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body:
+      `grant_type=urn:ietf:params:oauth:grant-type:token-exchange` +
+      `&client_id=${SERVICE_CLIENT_ID}&client_secret=***redacted, known only to this backend***` +
+      `&subject_token=${subjectToken}` +
+      `&subject_token_type=urn:ietf:params:oauth:token-type:access_token` +
+      `&requested_subject=${requestedSubject}` +
+      `&scope=openid`,
+  };
+
+  try {
+    // Unlike Chapter 10's naked impersonation, a subject_token-based exchange's
+    // granted scope is bounded by the subject token's OWN scope — requesting
+    // scope=openid here only works because the acting user's token (fetched in
+    // the wizard's earlier step) already carries openid itself. Without that,
+    // Keycloak silently narrows the result to scope "" and omits the id_token.
+    const tokenRes = await fetch(TOKEN_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+        client_id: SERVICE_CLIENT_ID,
+        client_secret: SERVICE_CLIENT_SECRET,
+        subject_token: subjectToken,
+        subject_token_type: 'urn:ietf:params:oauth:token-type:access_token',
+        requested_subject: requestedSubject,
+        scope: 'openid',
+      }),
+    });
+    const tokenBody = await tokenRes.json().catch(async () => ({ raw: await tokenRes.text() }));
+    if (!tokenRes.ok) {
+      return res.status(tokenRes.status).json({ simulated_token_request: simulatedTokenRequest, ...tokenBody });
+    }
+
+    // Same quirk as Chapter 10: the resulting access token carries no `sub`
+    // claim. Fetch /userinfo server-side with it to prove it genuinely
+    // identifies the requested_subject user.
+    const userinfoRes = await fetch(USERINFO_ENDPOINT, { headers: { Authorization: `Bearer ${tokenBody.access_token}` } });
+    const userinfo = await userinfoRes.json().catch(async () => ({ raw: await userinfoRes.text() }));
+
+    return res.status(200).json({
+      simulated_token_request: simulatedTokenRequest,
+      userinfo,
+      ...tokenBody,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'user impersonation exchange failed', detail: String(err) });
   }
 });
 
