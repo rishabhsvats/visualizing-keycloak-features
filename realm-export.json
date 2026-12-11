@@ -2,5 +2,56 @@
   "realm": "keycloak-demo",
   "enabled": true,
   "displayName": "Keycloak Feature Quick-Start",
-  "sslRequired": "none"
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      { "name": "demo-admin", "description": "Demo realm role: administrative access in the quick-start scenarios" },
+      { "name": "demo-user", "description": "Demo realm role: ordinary user access in the quick-start scenarios" }
+    ]
+  },
+  "groups": [
+    {
+      "name": "demo-group",
+      "realmRoles": ["demo-user"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "demo-basics-client",
+      "name": "Chapter 01 - Basics",
+      "description": "Minimal client used to inspect tokens in the realms/clients/users/roles basics chapter",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "redirectUris": ["http://localhost:8080/*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "alice@keycloak-demo.local",
+      "firstName": "Alice",
+      "lastName": "Admin",
+      "credentials": [
+        { "type": "password", "value": "alice-password", "temporary": false }
+      ],
+      "realmRoles": ["demo-admin", "demo-user"]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "bob@keycloak-demo.local",
+      "firstName": "Bob",
+      "lastName": "User",
+      "credentials": [
+        { "type": "password", "value": "bob-password", "temporary": false }
+      ],
+      "realmRoles": ["demo-user"],
+      "groups": ["/demo-group"]
+    }
+  ]
 }
