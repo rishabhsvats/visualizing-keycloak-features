@@ -19,6 +19,33 @@
       "realmRoles": ["demo-user"]
     }
   ],
+  "clientScopes": [
+    {
+      "name": "demo-department",
+      "description": "Chapter 04 - adds the user's department as a token claim; optional on demo-basics-client to demonstrate optional vs. default scopes",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "department",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "department",
+            "claim.name": "department",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
   "clients": [
     {
       "clientId": "demo-basics-client",
@@ -28,7 +55,8 @@
       "publicClient": true,
       "directAccessGrantsEnabled": true,
       "standardFlowEnabled": false,
-      "redirectUris": ["http://localhost:8080/*"]
+      "redirectUris": ["http://localhost:8080/*"],
+      "optionalClientScopes": ["demo-department"]
     },
     {
       "clientId": "demo-spa-client",
@@ -82,7 +110,10 @@
       "credentials": [
         { "type": "password", "value": "alice-password", "temporary": false }
       ],
-      "realmRoles": ["demo-admin", "demo-user"]
+      "realmRoles": ["demo-admin", "demo-user"],
+      "attributes": {
+        "department": ["Platform Engineering"]
+      }
     },
     {
       "username": "bob",
