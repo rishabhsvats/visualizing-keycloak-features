@@ -28,7 +28,7 @@ Left sidebar → **Clients** (under "Manage"). You'll see the three clients buil
 - `demo-spa-client` — public, Standard flow with PKCE required. The Chapter 02 Authorization Code + PKCE client.
 - `demo-service-client` — confidential, service accounts enabled. The Chapter 02 Client Credentials client.
 
-Click into `demo-spa-client` → **Settings** tab and note *Standard flow* is on while *Direct access grants* is off — the opposite of `demo-basics-client`. Click into `demo-service-client` → **Credentials** tab to see where its client secret lives (the one set in `realm-export.json`).
+Click into `demo-spa-client` → **Settings** tab and note *Standard flow* is on while *Direct access grants* is off — the opposite of `demo-basics-client`. Click into `demo-service-client` → **Credentials** tab to see where its client secret lives (the one set in `realm-exports/keycloak-demo.json`).
 
 ## 3. Users
 
@@ -70,7 +70,7 @@ A password-grant token request creates a real user session even with no browser 
 
 ## 7. Events
 
-This realm has event logging enabled by default (`eventsEnabled`/`adminEventsEnabled` in `realm-export.json`) — no manual enabling step needed. Left sidebar → **Realm settings** → **Events** tab → **User events config** confirms *Save events* is on and `jboss-logging` is configured as a listener (so events also show up in the Keycloak container logs).
+This realm has event logging enabled by default (`eventsEnabled`/`adminEventsEnabled` in `realm-exports/keycloak-demo.json`) — no manual enabling step needed. Left sidebar → **Realm settings** → **Events** tab → **User events config** confirms *Save events* is on and `jboss-logging` is configured as a listener (so events also show up in the Keycloak container logs).
 
 - Left sidebar → **Events** (under "Manage") → **User events** tab: find the `LOGIN` event for `alice` from the request you just ran, with her user ID, client ID (`demo-basics-client`), and IP address attached.
 

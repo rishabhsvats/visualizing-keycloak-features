@@ -7,6 +7,18 @@
   "adminEventsEnabled": true,
   "adminEventsDetailsEnabled": true,
   "eventsListeners": ["jboss-logging"],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\":[{\"name\":\"username\",\"displayName\":\"${username}\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"email\",\"displayName\":\"${email}\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"firstName\",\"displayName\":\"${firstName}\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false},{\"name\":\"lastName\",\"displayName\":\"${lastName}\",\"permissions\":{\"view\":[\"admin\",\"user\"],\"edit\":[\"admin\",\"user\"]},\"multivalued\":false}],\"unmanagedAttributePolicy\":\"ENABLED\"}"
+          ]
+        }
+      }
+    ]
+  },
   "roles": {
     "realm": [
       { "name": "demo-admin", "description": "Demo realm role: administrative access in the quick-start scenarios" },
@@ -97,6 +109,42 @@
           }
         }
       ]
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "external-idp",
+      "displayName": "External IdP Demo",
+      "providerId": "oidc",
+      "enabled": true,
+      "trustEmail": true,
+      "storeToken": false,
+      "addReadTokenRoleOnCreate": false,
+      "firstBrokerLoginFlowAlias": "first broker login",
+      "config": {
+        "clientId": "broker-client",
+        "clientSecret": "broker-client-secret",
+        "authorizationUrl": "http://localhost:8080/realms/external-idp-demo/protocol/openid-connect/auth",
+        "tokenUrl": "http://localhost:8080/realms/external-idp-demo/protocol/openid-connect/token",
+        "userInfoUrl": "http://localhost:8080/realms/external-idp-demo/protocol/openid-connect/userinfo",
+        "issuer": "http://localhost:8080/realms/external-idp-demo",
+        "defaultScope": "openid email profile",
+        "clientAuthMethod": "client_secret_post",
+        "syncMode": "IMPORT",
+        "validateSignature": "false"
+      }
+    }
+  ],
+  "identityProviderMappers": [
+    {
+      "name": "map-division-to-department",
+      "identityProviderAlias": "external-idp",
+      "identityProviderMapper": "oidc-user-attribute-idp-mapper",
+      "config": {
+        "syncMode": "INHERIT",
+        "claim": "division",
+        "user.attribute": "department"
+      }
     }
   ],
   "users": [

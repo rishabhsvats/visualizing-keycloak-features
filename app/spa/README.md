@@ -14,4 +14,4 @@ node serve.js
 ```
 
 Serves on `http://localhost:5173` — matches the `demo-spa-client` redirect URI
-in `realm-export.json`.
+in `realm-exports/keycloak-demo.json`.

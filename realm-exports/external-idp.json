@@ -1,0 +1,56 @@
+{
+  "realm": "external-idp-demo",
+  "enabled": true,
+  "displayName": "External IdP Demo",
+  "sslRequired": "none",
+  "clients": [
+    {
+      "clientId": "broker-client",
+      "name": "Chapter 05 - Broker client",
+      "description": "Confidential client used by keycloak-demo to broker logins against this realm, which stands in for an external identity provider",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "secret": "broker-client-secret",
+      "redirectUris": [
+        "http://localhost:8080/realms/keycloak-demo/broker/external-idp/endpoint",
+        "http://localhost:8080/realms/keycloak-demo/broker/external-idp/endpoint/*"
+      ],
+      "webOrigins": ["http://localhost:8080"],
+      "protocolMappers": [
+        {
+          "name": "division",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "division",
+            "claim.name": "division",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "carol",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "carol@external-idp-demo.local",
+      "firstName": "Carol",
+      "lastName": "External",
+      "credentials": [
+        { "type": "password", "value": "carol-password", "temporary": false }
+      ],
+      "attributes": {
+        "division": ["External Partners"]
+      }
+    }
+  ]
+}

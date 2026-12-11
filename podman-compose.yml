@@ -10,7 +10,7 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - ./realm-export.json:/opt/keycloak/data/import/realm-export.json:Z
+      - ./realm-exports:/opt/keycloak/data/import:Z
 
   ldap:
     image: docker.io/bitnamilegacy/openldap:2.6.10-debian-12-r4

@@ -18,7 +18,7 @@ Then open the admin console at http://localhost:8080 and log in with `admin` / `
 2. [Standard auth flows (Authorization Code + PKCE, Direct Grant/ROPC, Client Credentials)](02-auth-flows/README.md)
 3. [Admin console tour](03-admin-console-tour/README.md)
 4. [Client scopes](04-client-scopes/README.md)
-5. Identity brokering
+5. [Identity brokering](05-identity-brokering/README.md)
 6. LDAP federation
 7. Authorization services (UMA)
 
