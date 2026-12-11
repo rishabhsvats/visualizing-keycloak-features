@@ -15,7 +15,7 @@ Then open the admin console at http://localhost:8080 and log in with `admin` / `
 ## Chapters
 
 1. [Realms, clients, users, roles — the basics](01-realms-and-clients/README.md)
-2. Standard auth flows (Authorization Code + PKCE, Direct Grant/ROPC, Client Credentials)
+2. [Standard auth flows (Authorization Code + PKCE, Direct Grant/ROPC, Client Credentials)](02-auth-flows/README.md)
 3. Admin console tour
 4. Client scopes
 5. Identity brokering
