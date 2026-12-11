@@ -1,0 +1,142 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f5f6f8;
+  color: #1a1a1a;
+}
+
+header {
+  background: #1a1a2e;
+  color: #fff;
+  padding: 1rem 1.5rem;
+}
+
+header h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+nav.chapter-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+nav.chapter-nav a {
+  color: #cfd3ff;
+  text-decoration: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+nav.chapter-nav a.active {
+  background: #4b4fdb;
+  color: #fff;
+}
+
+main {
+  max-width: 900px;
+  margin: 1.5rem auto;
+  padding: 0 1rem 3rem;
+}
+
+.chapter-section {
+  display: none;
+}
+
+.chapter-section.active {
+  display: block;
+}
+
+.chapter-placeholder {
+  background: #fff;
+  border: 1px dashed #c6c9d6;
+  border-radius: 6px;
+  padding: 1.5rem;
+  color: #555;
+}
+
+.wizard-card {
+  background: #fff;
+  border: 1px solid #dde1ea;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.wizard-card h3 {
+  margin-top: 0;
+}
+
+.wizard-description {
+  color: #444;
+}
+
+.wizard-run {
+  background: #4b4fdb;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.wizard-run:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.wizard-outcome {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.wizard-outcome-success {
+  background: #e3f7e9;
+  color: #16793b;
+  border: 1px solid #16793b;
+}
+
+.wizard-outcome-denied {
+  background: #fdeeee;
+  color: #a4201f;
+  border: 1px solid #a4201f;
+}
+
+.wizard-outcome-error {
+  background: #fff3e0;
+  color: #a4601f;
+  border: 1px solid #a4601f;
+}
+
+.wizard-exchange {
+  margin-top: 0.75rem;
+}
+
+.wizard-exchange h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+}
+
+.wizard-pre {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.85rem;
+  background: #0f1117;
+  color: #e4e6f0;
+  padding: 0.75rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -18,6 +18,17 @@ const INTROSPECT_ENDPOINT = `${TOKEN_ENDPOINT}/introspect`;
 
 const app = express();
 
+// The SPA's wizard panels call this backend directly from browser JS (for
+// flows proxied here because they need a secret/private key) — allow that
+// cross-origin call. This is a local demo stack with no untrusted origins,
+// so a wildcard is fine; a real deployment would scope this down.
+app.use((_req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  next();
+});
+
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 
 // Fetches a Client Credentials token for demo-service-client, then calls the

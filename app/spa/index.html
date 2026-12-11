@@ -3,11 +3,69 @@
 <head>
 <meta charset="UTF-8" />
 <title>Keycloak quick-start SPA</title>
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <h1>Keycloak quick-start SPA (Authorization Code + PKCE)</h1>
-  <button id="login">Log in</button>
-  <pre id="output">Not logged in.</pre>
-  <script src="app.js"></script>
+  <header>
+    <h1>Keycloak feature quick-start — interactive walkthroughs</h1>
+    <nav class="chapter-nav">
+      <a href="#ch02" data-chapter="ch02">02 · Auth flows</a>
+      <a href="#ch04" data-chapter="ch04">04 · Client scopes</a>
+      <a href="#ch05" data-chapter="ch05">05 · Identity brokering</a>
+      <a href="#ch06" data-chapter="ch06">06 · LDAP federation</a>
+      <a href="#ch07" data-chapter="ch07">07 · Authorization services</a>
+      <a href="#ch08" data-chapter="ch08">08 · Client authentication</a>
+    </nav>
+  </header>
+  <main>
+    <section id="ch02" class="chapter-section">
+      <h2>Chapter 02 — Standard auth flows</h2>
+      <p>
+        Authorization Code + PKCE login against <code>demo-spa-client</code>.
+        ROPC and Client Credentials panels are added by Chapter 02's own
+        wizard ticket — see <a href="../02-auth-flows/README.md">02-auth-flows/README.md</a>
+        for the curl walkthrough of all three in the meantime.
+      </p>
+      <button id="login">Log in with Authorization Code + PKCE</button>
+      <div id="ch02-output"></div>
+    </section>
+
+    <section id="ch04" class="chapter-section">
+      <h2>Chapter 04 — Client scopes</h2>
+      <div class="chapter-placeholder">
+        Coming soon — see <a href="../04-client-scopes/README.md">04-client-scopes/README.md</a> for the curl walkthrough.
+      </div>
+    </section>
+
+    <section id="ch05" class="chapter-section">
+      <h2>Chapter 05 — Identity brokering</h2>
+      <div class="chapter-placeholder">
+        Coming soon — see <a href="../05-identity-brokering/README.md">05-identity-brokering/README.md</a> for the curl walkthrough.
+        (Brokered login already works today via the Chapter 02 "Log in" button, since Keycloak's own login page offers the brokered IdP as a choice.)
+      </div>
+    </section>
+
+    <section id="ch06" class="chapter-section">
+      <h2>Chapter 06 — LDAP federation</h2>
+      <div class="chapter-placeholder">
+        Coming soon — see <a href="../06-ldap-federation/README.md">06-ldap-federation/README.md</a> for the curl walkthrough.
+      </div>
+    </section>
+
+    <section id="ch07" class="chapter-section">
+      <h2>Chapter 07 — Authorization services (UMA)</h2>
+      <div class="chapter-placeholder">
+        Coming soon — see <a href="../07-authorization-services/README.md">07-authorization-services/README.md</a> for the curl walkthrough.
+      </div>
+    </section>
+
+    <section id="ch08" class="chapter-section">
+      <h2>Chapter 08 — Client authentication methods</h2>
+      <div class="chapter-placeholder">
+        Coming soon — see <code>08-client-authentication/README.md</code> once Chapter 08 is built.
+      </div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

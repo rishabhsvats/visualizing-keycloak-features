@@ -1,4 +1,7 @@
-// Minimal Authorization Code + PKCE flow, no OIDC adapter library — plain fetch calls.
+// Hash-based chapter nav (no router library) + Chapter 02's Authorization Code
+// + PKCE flow, now rendering into the #ch02 section instead of a single
+// page-wide output. Other chapters' wizard panels are wired in by their own
+// tickets; their sections are placeholders until then.
 const KEYCLOAK_BASE_URL = 'http://localhost:8080';
 const REALM = 'keycloak-demo';
 const CLIENT_ID = 'demo-spa-client';
@@ -7,7 +10,7 @@ const REDIRECT_URI = window.location.origin + '/';
 const AUTH_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/auth`;
 const TOKEN_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/token`;
 
-const output = document.getElementById('output');
+const ch02Output = document.getElementById('ch02-output');
 const loginButton = document.getElementById('login');
 
 function base64UrlEncode(buffer) {
@@ -73,21 +76,41 @@ async function exchangeCodeForToken(code) {
   return res.json();
 }
 
-async function init() {
+async function initPkceCallback() {
   const url = new URL(window.location.href);
   const code = url.searchParams.get('code');
+  if (!code) {
+    ch02Output.innerHTML = '<pre>Not logged in.</pre>';
+    return;
+  }
 
-  if (code) {
-    try {
-      const tokens = await exchangeCodeForToken(code);
-      const claims = decodeJwtPayload(tokens.access_token);
-      output.textContent = 'Logged in via Authorization Code + PKCE.\n\nDecoded access token claims:\n' + JSON.stringify(claims, null, 2);
-      window.history.replaceState({}, document.title, '/');
-    } catch (err) {
-      output.textContent = 'Login failed: ' + err.message;
-    }
+  try {
+    const tokens = await exchangeCodeForToken(code);
+    const claims = decodeJwtPayload(tokens.access_token);
+    ch02Output.innerHTML =
+      '<pre>Logged in via Authorization Code + PKCE.\n\nDecoded access token claims:\n' +
+      JSON.stringify(claims, null, 2) +
+      '</pre>';
+    window.history.replaceState({}, document.title, '/' + window.location.hash);
+  } catch (err) {
+    ch02Output.innerHTML = '<pre>Login failed: ' + err.message + '</pre>';
   }
 }
 
 loginButton.addEventListener('click', startLogin);
-init();
+
+// --- Hash-based chapter nav ---
+const sections = Array.from(document.querySelectorAll('.chapter-section'));
+const navLinks = Array.from(document.querySelectorAll('.chapter-nav a'));
+const DEFAULT_CHAPTER = 'ch02';
+
+function showChapter(id) {
+  const target = sections.some((s) => s.id === id) ? id : DEFAULT_CHAPTER;
+  sections.forEach((s) => s.classList.toggle('active', s.id === target));
+  navLinks.forEach((a) => a.classList.toggle('active', a.dataset.chapter === target));
+}
+
+window.addEventListener('hashchange', () => showChapter(window.location.hash.slice(1)));
+showChapter(window.location.hash.slice(1) || DEFAULT_CHAPTER);
+
+initPkceCallback();
