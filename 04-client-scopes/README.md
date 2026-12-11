@@ -12,6 +12,8 @@ podman-compose up -d
 
 This imports the `keycloak-demo` realm, which already contains everything this chapter walks through.
 
+**Try it in the UI**: start the backend (`cd app/backend && npm install && npm start`) and the SPA (`node app/spa/serve.js`), then open `http://localhost:5173/#ch04` to click through the same before/after comparison this README walks through with curl below.
+
 ## What's in the realm
 
 - **Client scope**: `demo-department` — a custom OIDC client scope with one protocol mapper that copies a user's `department` attribute into the token as a `department` claim.

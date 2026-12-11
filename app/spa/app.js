@@ -2,6 +2,7 @@
 // Each chapter's own module wires its panels into its section; this file
 // just owns navigation and bootstraps whichever chapters are built so far.
 import { initCh02 } from './ch02.js';
+import { initCh04 } from './ch04.js';
 
 const sections = Array.from(document.querySelectorAll('.chapter-section'));
 const navLinks = Array.from(document.querySelectorAll('.chapter-nav a'));
@@ -17,3 +18,4 @@ window.addEventListener('hashchange', () => showChapter(window.location.hash.sli
 showChapter(window.location.hash.slice(1) || DEFAULT_CHAPTER);
 
 initCh02();
+initCh04();
