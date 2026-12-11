@@ -1,0 +1,3 @@
+dn: ou=people,dc=keycloak-demo,dc=local
+objectClass: organizationalUnit
+ou: people

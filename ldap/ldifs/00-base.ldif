@@ -1,0 +1,5 @@
+dn: dc=keycloak-demo,dc=local
+objectClass: dcObject
+objectClass: organization
+dc: keycloak-demo
+o: Keycloak Demo
