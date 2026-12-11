@@ -3,7 +3,7 @@ version: "3.8"
 services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
-    command: start-dev --import-realm
+    command: start-dev --import-realm --features=token-exchange,admin-fine-grained-authz:v1
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin

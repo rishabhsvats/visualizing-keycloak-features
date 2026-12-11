@@ -23,8 +23,9 @@ Then open the admin console at http://localhost:8080 and log in with `admin` / `
 7. [Authorization services (UMA)](07-authorization-services/README.md)
 8. [Client authentication methods (client_secret_jwt, private_key_jwt)](08-client-authentication/README.md)
 9. [Token exchange (Standard Token Exchange V2)](09-token-exchange/README.md)
+10. [Impersonation (Token exchange V1)](10-impersonation/README.md)
 
-Chapters 02 and 04-09 have an interactive step-by-step wizard panel in the shared SPA
+Chapters 02 and 04-10 have an interactive step-by-step wizard panel in the shared SPA
 (`app/spa/`) alongside their curl walkthroughs.
 
 ## Scope

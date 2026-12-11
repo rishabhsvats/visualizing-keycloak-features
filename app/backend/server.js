@@ -16,6 +16,13 @@
 // Exchange (V2): demo-service-client — the only client with its "Standard
 // token exchange" switch enabled — exchanges a user's demo-spa-client-issued
 // access token for one audienced to itself, using its own secret.
+// Chapter 10 adds POST /api/flows/impersonate, demonstrating the legacy Token
+// Exchange V1 impersonation grant: demo-support-tool-client — the only client
+// granted the realm's "impersonate" fine-grained admin permission — exchanges
+// nothing but its own secret for a token identifying bob directly
+// (requested_subject, no subject_token). Passing { "authorized": false } runs
+// the same request as demo-service-client instead, which holds no such
+// permission, to demonstrate the denial.
 
 const express = require('express');
 const fs = require('fs');
@@ -29,6 +36,8 @@ const SERVICE_CLIENT_ID = process.env.SERVICE_CLIENT_ID || 'demo-service-client'
 const SERVICE_CLIENT_SECRET = process.env.SERVICE_CLIENT_SECRET || 'demo-service-client-secret';
 const ADMIN_USERNAME = process.env.KEYCLOAK_ADMIN_USERNAME || 'admin';
 const ADMIN_PASSWORD = process.env.KEYCLOAK_ADMIN_PASSWORD || 'admin';
+const SUPPORT_TOOL_CLIENT_ID = process.env.SUPPORT_TOOL_CLIENT_ID || 'demo-support-tool-client';
+const SUPPORT_TOOL_CLIENT_SECRET = process.env.SUPPORT_TOOL_CLIENT_SECRET || 'demo-support-tool-client-secret';
 const JWT_SECRET_CLIENT_ID = process.env.JWT_SECRET_CLIENT_ID || 'demo-jwt-secret-client';
 const JWT_SECRET_CLIENT_SECRET = process.env.JWT_SECRET_CLIENT_SECRET || 'demo-jwt-secret-client-hmac-signing-secret';
 const JWT_KEY_CLIENT_ID = process.env.JWT_KEY_CLIENT_ID || 'demo-jwt-key-client';
@@ -39,6 +48,7 @@ const JWT_KEY_CLIENT_PRIVATE_KEY = fs.readFileSync(
 
 const TOKEN_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/token`;
 const INTROSPECT_ENDPOINT = `${TOKEN_ENDPOINT}/introspect`;
+const USERINFO_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/${REALM}/protocol/openid-connect/userinfo`;
 const MASTER_TOKEN_ENDPOINT = `${KEYCLOAK_BASE_URL}/realms/master/protocol/openid-connect/token`;
 const ADMIN_API_BASE = `${KEYCLOAK_BASE_URL}/admin/realms/${REALM}`;
 
@@ -273,6 +283,64 @@ app.post('/api/flows/token-exchange', async (req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ error: 'token exchange failed', detail: String(err) });
+  }
+});
+
+// Chapter 10: legacy Token Exchange V1, used for impersonation. Unlike
+// Chapter 09's exchange, there's no subject_token — the exchanging client
+// authenticates with its own secret and names the user it wants to become via
+// requested_subject. Only demo-support-tool-client has been granted the
+// realm's FGAP "impersonate" permission on Users (see
+// realm-exports/keycloak-demo.json's realm-management client); passing
+// { "authorized": false } repeats the exact same request as demo-service-client
+// instead, which holds no such permission, to show the denial.
+app.post('/api/flows/impersonate', async (req, res) => {
+  const authorized = !(req.body && req.body.authorized === false);
+  const clientId = authorized ? SUPPORT_TOOL_CLIENT_ID : SERVICE_CLIENT_ID;
+  const clientSecret = authorized ? SUPPORT_TOOL_CLIENT_SECRET : SERVICE_CLIENT_SECRET;
+
+  const simulatedTokenRequest = {
+    method: 'POST',
+    url: TOKEN_ENDPOINT,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body:
+      `grant_type=urn:ietf:params:oauth:grant-type:token-exchange` +
+      `&client_id=${clientId}&client_secret=***redacted, known only to this backend***` +
+      `&requested_subject=bob&scope=openid`,
+  };
+
+  try {
+    const tokenRes = await fetch(TOKEN_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:token-exchange',
+        client_id: clientId,
+        client_secret: clientSecret,
+        requested_subject: 'bob',
+        scope: 'openid',
+      }),
+    });
+    const tokenBody = await tokenRes.json().catch(async () => ({ raw: await tokenRes.text() }));
+    if (!tokenRes.ok) {
+      return res.status(tokenRes.status).json({ simulated_token_request: simulatedTokenRequest, acting_client: clientId, ...tokenBody });
+    }
+
+    // demo-support-tool-client has no registered web origins (it's a backend
+    // client, not browser-facing), so the SPA can't call /userinfo with this
+    // token itself — fetch it here instead, proving the exchanged token
+    // really does identify bob, not just the client reading its own claims.
+    const userinfoRes = await fetch(USERINFO_ENDPOINT, { headers: { Authorization: `Bearer ${tokenBody.access_token}` } });
+    const userinfo = await userinfoRes.json().catch(async () => ({ raw: await userinfoRes.text() }));
+
+    return res.status(200).json({
+      simulated_token_request: simulatedTokenRequest,
+      acting_client: clientId,
+      userinfo,
+      ...tokenBody,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'impersonation exchange failed', detail: String(err) });
   }
 });
 

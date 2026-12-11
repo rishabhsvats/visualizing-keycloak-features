@@ -16,6 +16,7 @@
       <a href="#ch07" data-chapter="ch07">07 · Authorization services</a>
       <a href="#ch08" data-chapter="ch08">08 · Client authentication</a>
       <a href="#ch09" data-chapter="ch09">09 · Token exchange</a>
+      <a href="#ch10" data-chapter="ch10">10 · Impersonation</a>
     </nav>
   </header>
   <main>
@@ -131,6 +132,18 @@
         for the curl walkthrough.
       </p>
       <div id="ch09-wizard"></div>
+    </section>
+
+    <section id="ch10" class="chapter-section">
+      <h2>Chapter 10 — Impersonation (Token exchange V1)</h2>
+      <p>
+        An internal support/admin tool obtains a token identifying a user directly —
+        no subject token, no prior login — using Keycloak's legacy Token Exchange
+        (V1), gated by a dedicated "impersonate" fine-grained admin permission. See
+        <a href="../10-impersonation/README.md">10-impersonation/README.md</a>
+        for the curl walkthrough.
+      </p>
+      <div id="ch10-wizard"></div>
     </section>
   </main>
   <script type="module" src="app.js"></script>
