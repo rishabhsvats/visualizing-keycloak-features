@@ -4,6 +4,12 @@ Demonstrates three OAuth2/OIDC grant types side by side, using the realm built
 up in [Chapter 01](../01-realms-and-clients/README.md), and shows what each one
 is for.
 
+**Try it in the UI**: once the stack and sample app are running (see Setup
+below), open http://localhost:5173/#ch02 for a step-by-step wizard walking
+through all three grant types, with the raw request/response and decoded
+tokens for each step. The curl walkthrough below shows the same requests at
+the wire level.
+
 | Grant type | Who uses it | Client | Demonstrated via |
 |---|---|---|---|
 | Authorization Code + PKCE | A user-facing app (browser SPA) | `demo-spa-client` (public) | the sample SPA |

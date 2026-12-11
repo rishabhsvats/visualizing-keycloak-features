@@ -9,6 +9,7 @@
 //       {
 //         label: 'Step title',
 //         description: 'optional prose shown above the Run button',
+//         autoRun: false,                               // optional: click "Run" for the user once the step renders
 //         run: async () => ({
 //           request: { method, url, headers, body },   // body/headers optional
 //           response: { status, headers, body },       // body may be any JSON-serializable value or a string
@@ -128,5 +129,10 @@ export function renderWizard(container, config) {
     });
 
     list.appendChild(card);
+
+    if (step.autoRun) {
+      // Deferred so the card is attached to the DOM before we simulate the click.
+      setTimeout(() => runButton.click(), 0);
+    }
   });
 }

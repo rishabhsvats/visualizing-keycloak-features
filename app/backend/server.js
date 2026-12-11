@@ -60,6 +60,42 @@ app.get('/service-call', async (_req, res) => {
   }
 });
 
+// Chapter 02's UI wizard panel for Client Credentials: performs ONLY the
+// client-credentials token request (no /internal/ping hop) so the panel can
+// show the grant itself in isolation. The real request includes the client
+// secret; it's redacted in the description returned here since this endpoint
+// is reachable from browser JS.
+app.get('/api/flows/client-credentials', async (_req, res) => {
+  const simulatedTokenRequest = {
+    method: 'POST',
+    url: TOKEN_ENDPOINT,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=client_credentials&client_id=${SERVICE_CLIENT_ID}&client_secret=***redacted, known only to this backend***`,
+  };
+
+  try {
+    const tokenRes = await fetch(TOKEN_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: SERVICE_CLIENT_ID,
+        client_secret: SERVICE_CLIENT_SECRET,
+      }),
+    });
+    const tokenBody = await tokenRes.json().catch(async () => ({ raw: await tokenRes.text() }));
+    if (!tokenRes.ok) {
+      return res.status(502).json({ simulated_token_request: simulatedTokenRequest, keycloak_status: tokenRes.status, error: tokenBody });
+    }
+    return res.status(200).json({
+      simulated_token_request: simulatedTokenRequest,
+      ...tokenBody,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'client-credentials request failed', detail: String(err) });
+  }
+});
+
 // A "protected" endpoint: validates the bearer token via Keycloak's
 // introspection endpoint (RFC 7662) rather than decoding it unchecked.
 app.get('/internal/ping', async (req, res) => {

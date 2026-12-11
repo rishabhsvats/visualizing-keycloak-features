@@ -21,13 +21,24 @@
     <section id="ch02" class="chapter-section">
       <h2>Chapter 02 — Standard auth flows</h2>
       <p>
-        Authorization Code + PKCE login against <code>demo-spa-client</code>.
-        ROPC and Client Credentials panels are added by Chapter 02's own
-        wizard ticket — see <a href="../02-auth-flows/README.md">02-auth-flows/README.md</a>
-        for the curl walkthrough of all three in the meantime.
+        Three OAuth2/OIDC grant types, side by side — see
+        <a href="../02-auth-flows/README.md">02-auth-flows/README.md</a> for
+        the curl walkthrough of each.
       </p>
-      <button id="login">Log in with Authorization Code + PKCE</button>
-      <div id="ch02-output"></div>
+
+      <h3>1. Authorization Code + PKCE</h3>
+      <div id="ch02-pkce"></div>
+
+      <h3>2. Direct Grant / ROPC</h3>
+      <label for="ch02-ropc-user">Log in as:</label>
+      <select id="ch02-ropc-user">
+        <option value="alice">alice</option>
+        <option value="bob">bob</option>
+      </select>
+      <div id="ch02-ropc"></div>
+
+      <h3>3. Client Credentials (service-to-service)</h3>
+      <div id="ch02-client-credentials"></div>
     </section>
 
     <section id="ch04" class="chapter-section">

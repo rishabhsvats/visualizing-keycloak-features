@@ -206,6 +206,7 @@
       "directAccessGrantsEnabled": true,
       "standardFlowEnabled": false,
       "redirectUris": ["http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:5173"],
       "defaultClientScopes": ["roles", "uma_authorization"],
       "optionalClientScopes": ["demo-department"]
     },
