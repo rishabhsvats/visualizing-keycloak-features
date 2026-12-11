@@ -3,6 +3,7 @@
 // GET /service-call fetches its own client-credentials token from Keycloak, then
 // uses it to call GET /internal/ping on this same server, which validates the
 // token via Keycloak's token introspection endpoint before answering.
+// Chapter 07 adds GET/POST /documents, protected by a UMA-issued RPT.
 
 const express = require('express');
 
@@ -77,6 +78,68 @@ app.get('/internal/ping', async (req, res) => {
     azp: introspection.azp,
     token_type: introspection.token_type,
     scope: introspection.scope,
+  });
+});
+
+// Chapter 07: the "documents" resource, protected by a UMA-issued RPT rather
+// than a hardcoded role check. Callers must present an RPT obtained from
+// Keycloak's token endpoint (grant_type=urn:ietf:params:oauth:grant-type:uma-ticket,
+// audience=demo-service-client, permission=documents#view|documents#edit) —
+// see 07-authorization-services/README.md for how to request one. This
+// endpoint just validates the RPT via introspection and checks it actually
+// carries the permission for the requested method, the same way /internal/ping
+// validates a plain access token.
+async function requireDocumentsPermission(req, res, scope) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice('Bearer '.length) : null;
+  if (!token) {
+    res.status(401).json({ error: 'missing bearer RPT' });
+    return null;
+  }
+
+  const introspectRes = await fetch(INTROSPECT_ENDPOINT, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: `Basic ${Buffer.from(`${SERVICE_CLIENT_ID}:${SERVICE_CLIENT_SECRET}`).toString('base64')}`,
+    },
+    body: new URLSearchParams({ token, token_type_hint: 'requesting_party_token' }),
+  });
+  const introspection = await introspectRes.json();
+
+  if (!introspection.active) {
+    res.status(401).json({ error: 'RPT not active', introspection });
+    return null;
+  }
+
+  const permissions = introspection.permissions || [];
+  const hasPermission = permissions.some(
+    (p) => p.rsname === 'documents' && Array.isArray(p.scopes) && p.scopes.includes(scope)
+  );
+  if (!hasPermission) {
+    res.status(403).json({ error: `RPT does not grant documents#${scope}`, permissions });
+    return null;
+  }
+
+  return introspection;
+}
+
+app.get('/documents', async (req, res) => {
+  const introspection = await requireDocumentsPermission(req, res, 'view');
+  if (!introspection) return;
+  return res.json({
+    message: 'documents#view granted',
+    documents: ['quarterly-report.pdf', 'onboarding-guide.pdf'],
+    permissions: introspection.permissions,
+  });
+});
+
+app.post('/documents', async (req, res) => {
+  const introspection = await requireDocumentsPermission(req, res, 'edit');
+  if (!introspection) return;
+  return res.json({
+    message: 'documents#edit granted — document updated (demo only, nothing is actually persisted)',
+    permissions: introspection.permissions,
   });
 });
 

@@ -111,7 +111,65 @@
       "realmRoles": ["demo-user"]
     }
   ],
+  "defaultDefaultClientScopes": ["roles", "uma_authorization"],
   "clientScopes": [
+    {
+      "name": "roles",
+      "description": "Built-in Keycloak scope: adds realm_access/resource_access role claims to tokens. Declared explicitly because this realm-export defines its own clientScopes list, which suppresses Keycloak's normal auto-creation of built-in scopes on import.",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false",
+        "display.on.consent.screen": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "foo",
+            "access.token.claim": "true",
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "client roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "foo",
+            "access.token.claim": "true",
+            "claim.name": "resource_access.${client_id}.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience resolve",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-resolve-mapper",
+          "consentRequired": false,
+          "config": {}
+        }
+      ]
+    },
+    {
+      "name": "uma_authorization",
+      "description": "Built-in Keycloak scope: lets a client request a Requesting Party Token (RPT) for UMA authorization. Declared explicitly for the same reason as 'roles' above — needed by Chapter 07.",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      }
+    },
     {
       "name": "demo-department",
       "description": "Chapter 04 - adds the user's department as a token claim; optional on demo-basics-client to demonstrate optional vs. default scopes",
@@ -148,6 +206,7 @@
       "directAccessGrantsEnabled": true,
       "standardFlowEnabled": false,
       "redirectUris": ["http://localhost:8080/*"],
+      "defaultClientScopes": ["roles", "uma_authorization"],
       "optionalClientScopes": ["demo-department"]
     },
     {
@@ -162,6 +221,7 @@
       "serviceAccountsEnabled": false,
       "redirectUris": ["http://localhost:5173/*"],
       "webOrigins": ["http://localhost:5173"],
+      "defaultClientScopes": ["roles"],
       "attributes": {
         "pkce.code.challenge.method": "S256"
       }
@@ -176,6 +236,8 @@
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
       "secret": "demo-service-client-secret",
+      "defaultClientScopes": ["roles"],
+      "authorizationServicesEnabled": true,
       "protocolMappers": [
         {
           "name": "demo-service-client-audience",
@@ -188,7 +250,65 @@
             "access.token.claim": "true"
           }
         }
-      ]
+      ],
+      "authorizationSettings": {
+        "allowRemoteResourceManagement": true,
+        "policyEnforcementMode": "ENFORCING",
+        "resources": [
+          {
+            "name": "documents",
+            "displayName": "Documents",
+            "uris": ["/documents", "/documents/*"],
+            "scopes": [{ "name": "view" }, { "name": "edit" }]
+          }
+        ],
+        "policies": [
+          {
+            "name": "demo-user-policy",
+            "description": "Chapter 07 - anyone with the demo-user realm role",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "roles": "[{\"id\":\"demo-user\",\"required\":false}]"
+            }
+          },
+          {
+            "name": "demo-admin-policy",
+            "description": "Chapter 07 - anyone with the demo-admin realm role",
+            "type": "role",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "roles": "[{\"id\":\"demo-admin\",\"required\":false}]"
+            }
+          },
+          {
+            "name": "documents-view-permission",
+            "description": "Chapter 07 - view the documents resource requires demo-user",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "resources": "[\"documents\"]",
+              "scopes": "[\"view\"]",
+              "applyPolicies": "[\"demo-user-policy\"]"
+            }
+          },
+          {
+            "name": "documents-edit-permission",
+            "description": "Chapter 07 - edit the documents resource requires demo-admin",
+            "type": "scope",
+            "logic": "POSITIVE",
+            "decisionStrategy": "UNANIMOUS",
+            "config": {
+              "resources": "[\"documents\"]",
+              "scopes": "[\"edit\"]",
+              "applyPolicies": "[\"demo-admin-policy\"]"
+            }
+          }
+        ]
+      }
     }
   ],
   "identityProviders": [

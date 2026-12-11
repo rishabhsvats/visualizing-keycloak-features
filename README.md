@@ -20,9 +20,9 @@ Then open the admin console at http://localhost:8080 and log in with `admin` / `
 4. [Client scopes](04-client-scopes/README.md)
 5. [Identity brokering](05-identity-brokering/README.md)
 6. [LDAP federation](06-ldap-federation/README.md)
-7. Authorization services (UMA)
+7. [Authorization services (UMA)](07-authorization-services/README.md)
 
-Chapters are added incrementally; each one's directory and README appear as its chapter is built.
+All 7 chapters are built — this quick-start is complete.
 
 ## Scope
 
