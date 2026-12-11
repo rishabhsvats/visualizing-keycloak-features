@@ -1,1 +1,29 @@
 # visualizing-keycloak-features
+
+A quick-start tour of Keycloak's major features, for developers evaluating Keycloak. One `podman-compose up` brings up a seeded Keycloak instance plus self-contained stand-ins for an external identity provider and an LDAP server — no external accounts or services required. Each chapter below extends the same realm and the same shared sample app to demonstrate one feature end-to-end.
+
+## Quickstart
+
+```
+git clone <this repo>
+cd visualizing-keycloak-features
+podman-compose up
+```
+
+Then open the admin console at http://localhost:8080 and log in with `admin` / `admin`.
+
+## Chapters
+
+1. Realms, clients, users, roles — the basics
+2. Standard auth flows (Authorization Code + PKCE, Direct Grant/ROPC, Client Credentials)
+3. Admin console tour
+4. Client scopes
+5. Identity brokering
+6. LDAP federation
+7. Authorization services (UMA)
+
+Chapters are added incrementally; each one's directory and README appear as its chapter is built.
+
+## Scope
+
+Out of scope for this quick-start: custom themes, SPI extensions/custom providers, clustering/HA and production-hardened deployment.

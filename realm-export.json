@@ -1,0 +1,6 @@
+{
+  "realm": "keycloak-demo",
+  "enabled": true,
+  "displayName": "Keycloak Feature Quick-Start",
+  "sslRequired": "none"
+}
