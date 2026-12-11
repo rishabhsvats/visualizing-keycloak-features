@@ -2,6 +2,8 @@
 
 Demonstrates Keycloak's LDAP user federation: users living in an external directory, not in Keycloak's own database, can log in to `keycloak-demo` directly.
 
+**Try it in the UI**: once the stack and the sample SPA are running (see below), open `http://localhost:5173/#ch06` for a click-through version of the steps below — trigger the sync, log in as the federated user, and confirm federation, each as a distinct step.
+
 ## Setup
 
 Bring up the stack from the repo root (see the [root README](../README.md#quickstart) for the full Quickstart):

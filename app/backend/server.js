@@ -185,11 +185,51 @@ app.get('/api/admin/users/:username', async (req, res) => {
 
     return res.status(200).json({
       simulated_admin_token_request: simulatedAdminTokenRequest,
-      user: { id: user.id, username: user.username, email: user.email, attributes: user.attributes },
+      user: { id: user.id, username: user.username, email: user.email, attributes: user.attributes, federationLink: user.federationLink },
       federatedIdentity,
     });
   } catch (err) {
     return res.status(500).json({ error: 'admin user lookup failed', detail: String(err) });
+  }
+});
+
+// Chapter 06's UI panel: trigger a full sync of the demo-ldap user-storage
+// provider, needing the realm admin's own credentials — looks up demo-ldap's
+// component id, then POSTs the sync action, mirroring what the chapter's
+// README does by hand via kcadm.sh/curl.
+app.post('/api/ldap/sync', async (_req, res) => {
+  const simulatedAdminTokenRequest = {
+    method: 'POST',
+    url: MASTER_TOKEN_ENDPOINT,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=password&client_id=admin-cli&username=admin&password=***redacted, known only to this backend***',
+  };
+
+  try {
+    const adminToken = await getAdminToken();
+    const componentsUrl = `${ADMIN_API_BASE}/components?name=demo-ldap`;
+    const componentsRes = await fetch(componentsUrl, { headers: { Authorization: `Bearer ${adminToken}` } });
+    const components = await componentsRes.json().catch(async () => ({ raw: await componentsRes.text() }));
+    if (!componentsRes.ok || !Array.isArray(components) || components.length === 0) {
+      return res.status(502).json({
+        simulated_admin_token_request: simulatedAdminTokenRequest,
+        error: 'could not find the demo-ldap user-storage component',
+        detail: components,
+      });
+    }
+    const componentId = components[0].id;
+
+    const syncUrl = `${ADMIN_API_BASE}/user-storage/${componentId}/sync?action=triggerFullSync`;
+    const syncRes = await fetch(syncUrl, { method: 'POST', headers: { Authorization: `Bearer ${adminToken}` } });
+    const syncResult = await syncRes.json().catch(async () => ({ raw: await syncRes.text() }));
+
+    return res.status(syncRes.status).json({
+      simulated_admin_token_request: simulatedAdminTokenRequest,
+      component_id: componentId,
+      sync_result: syncResult,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'LDAP sync failed', detail: String(err) });
   }
 });
 
